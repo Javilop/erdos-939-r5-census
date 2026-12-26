@@ -1,0 +1,60 @@
+name: Verify Erdős 939 finite census and witnesses
+'on':
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  census:
+    name: Census (census.cpp + check.py)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare filtered and unrestricted computations and run the cross-checks
+        run: |
+          set -euo pipefail
+          g++ -O3 -std=c++17 -Wall -Wextra -Werror -pedantic census.cpp -o "$RUNNER_TEMP/census"
+          python3 -Bu check.py "$RUNNER_TEMP/census"
+
+  first-search:
+    name: First search (gen5.py + sum4.c) against its recorded output
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rerun the first search and compare with census_4e18.*
+        run: |
+          set -euo pipefail
+          cc -O2 -o "$RUNNER_TEMP/sum4" first-search/sum4.c
+          python3 -I first-search/gen5.py 4e18 "$RUNNER_TEMP/list5.txt" 2> "$RUNNER_TEMP/gen.err"
+          "$RUNNER_TEMP/sum4" "$RUNNER_TEMP/list5.txt" 4000000000000000000 > "$RUNNER_TEMP/out.txt" 2> "$RUNNER_TEMP/err.txt"
+          diff -u first-search/census_4e18.txt "$RUNNER_TEMP/out.txt"
+          diff -u first-search/census_4e18.err "$RUNNER_TEMP/err.txt"
+          echo "First search output matches first-search/census_4e18.*"
+
+  lean-witnesses:
+    name: Lean witnesses (verify.py)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean release
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --retry 4 -fsSL -o lean.tar.zst https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst
+          echo "2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb  lean.tar.zst" | sha256sum -c -
+          tar --zstd -xf lean.tar.zst
+          rm lean.tar.zst
+          echo "$RUNNER_TEMP/lean-4.36.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Verify both witnesses with Lean and replay their kernel proofs
+        run: python3 -u verify.py
