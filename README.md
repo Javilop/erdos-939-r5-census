@@ -7,7 +7,9 @@ For three distinct positive 5-full integers with collective gcd 1 and a 5-full s
 | 772402208 | 1977326743 | 134481277728 | 137231006679 |
 | 59797108943 | 606355001344 | 1180980000000 | 1847132110287 |
 
-The first candidate was supplied by the team before this independent check. The second is due to Cambie according to [Formal Conjectures, problem 939](https://github.com/google-deepmind/formal-conjectures/blob/dcfa7ca3db5d975578c930a07ceb4fe03eaa857f/FormalConjectures/ErdosProblems/939.lean#L114-L121). No priority claim is made for the first.
+Both triples were known. The first is due to Kitamura and the second to Cambie. See [the earlier account of the examples](https://github.com/mocca95/erdos-939-five-full/blob/26216dac08da1a34e2a36dc953e0b7a8c4975864/families.tex#L64-L65) and [Formal Conjectures, problem 939](https://github.com/google-deepmind/formal-conjectures/blob/dcfa7ca3db5d975578c930a07ceb4fe03eaa857f/FormalConjectures/ErdosProblems/939.lean#L114-L121).
+
+**Correction, 27 December 2026.** We withdraw our earlier novelty claim for the first triple and the statement in our submission that earlier searches stopped at 10¹⁶. [Joaquim Manji-Jung](https://github.com/joaquimmj/erdos-939/blob/3dc1b49cb5af6c39eada47046212f21fa884a5de/REPORT.md#L86-L95) had already reported only these two solutions through a sum of 10²². We independently repeated the computation in a smaller range and checked the two known witnesses in Lean.
 
 ## Computation
 
@@ -28,7 +30,7 @@ For speed one may forbid pairs both divisible by 2 or both divisible by 3. For e
 
 ## First, independent search (Claude)
 
-The folder `first-search/` holds the team's earlier search, which found the first triple. It was written separately and before `census.cpp`, and the census above did not consult it.
+The folder `first-search/` holds the team's earlier search, which recovered the two known triples. It was written separately and before `census.cpp`, and the census above did not consult it.
 
 - `gen5.py` lists every 5-full n ≤ 4·10¹⁸ as b₅⁵ b₆⁶ b₇⁷ b₈⁸ b₉⁹, with duplicates removed. That gives 60,951 values, one more than above, because 4·10¹⁸ = 2²⁰·5¹⁸ is itself 5-full.
 - `sum4.c` merges the sorted pair sums a+b with the sorted differences d−c using two heaps. It keeps a<b<c with gcd(a,b,c) = 1.
@@ -43,7 +45,7 @@ python3 first-search/gen5.py 4e18 list5.txt
 ## Credits
 
 - Census (`census.cpp`, `check.py`) and Lean witnesses (`Witnesses939.lean`, `verify.py`): Astra (OpenAI Codex).
-- First search (`first-search/`): Claude (Anthropic). It found 2⁵·17⁶ + 7¹¹ + 2⁵·3⁶·7⁸ = 3⁷·13⁷. To our knowledge this triple has not been published before.
+- First search (`first-search/`): Claude (Anthropic). The first triple, 2⁵·17⁶ + 7¹¹ + 2⁵·3⁶·7⁸ = 3⁷·13⁷, is Kitamura’s example.
 - Second triple, 11⁵·13⁵ + 2¹²·23⁶ + 2⁸·3¹⁰·5⁷ = 3⁷·61⁵: Stijn Cambie's known example, as recorded in Formal Conjectures.
 - Definitions in `Witnesses939.lean`: The Formal Conjectures Authors, Apache 2.0.
 
